@@ -1,0 +1,45 @@
+{% extends 'base.html' %}
+{% block title %}@{{ profile_user.username }} · Mini Twitter{% endblock %}
+{% block content %}
+  <div class="card">
+    <h2>@{{ profile_user.username }}</h2>
+    <div class="muted">Joined {{ profile_user.created_at.strftime('%Y-%m-%d') }}</div>
+    {% if is_me %}<div class="muted" style="margin-top:6px;">This is you.</div>{% endif %}
+  </div>
+
+  {% for p in posts %}
+    <div class="card">
+      <div class="muted">{{ p.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
+      {% if p.text %}<div style="margin-top:6px; white-space:pre-wrap;">{{ p.text }}</div>{% endif %}
+      {% if p.image %}
+        <img class="post-img" src="{{ url_for('uploaded_file', filename=p.image) }}" alt="post image" />
+      {% endif %}
+      <form class="inline" action="{{ url_for('toggle_like', post_id=p._id) }}" method="post" style="margin-top:8px;">
+        <button class="btn like" type="submit">❤ Like ({{ p.likes | length }}){% if current_user.id in p.likes %} • You{% endif %}</button>
+      </form>
+
+      <!-- Comments list -->
+      {% if p.comments and p.comments|length %}
+        <div class="muted" style="margin-top:8px;">Comments:</div>
+        {% for c in p.comments %}
+          <div style="border-top:1px solid #e6ecf0; padding-top:6px; margin-top:6px;">
+            <span class="muted">@{{ c.username }} · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+            <div style="white-space:pre-wrap;">{{ c.text }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Add comment on profile page too -->
+      <form class="inline" action="{{ url_for('add_comment', post_id=p._id) }}" method="post" style="margin-top:8px; gap:6px;">
+        <input type="text" name="comment" placeholder="Write a comment" style="flex:1; padding:8px; border:1px solid #e6ecf0; border-radius:8px; width:100%;" />
+        <button class="btn" type="submit">Reply</button>
+      </form>
+
+      {% if current_user.id == p.user_id|string %}
+        <form class="inline" action="{{ url_for('delete_post', post_id=p._id) }}" method="post" style="margin-top:8px;">
+          <button class="btn outline" type="submit">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endblock %}

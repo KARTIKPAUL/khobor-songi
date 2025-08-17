@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block title %}Log in · Mini Twitter{% endblock %}
+{% block content %}
+  <div class="card auth-card">
+    <h2>Log in</h2>
+    <form method="post">
+      <label>Username or Email</label>
+      <input type="text" name="login" required />
+      <label>Password</label>
+      <input type="password" name="password" required />
+      <div style="margin-top:10px; display:flex; gap:8px;">
+        <button class="btn" type="submit">Log in</button>
+        <a class="btn outline" href="{{ url_for('signup') }}">Create account</a>
+      </div>
+    </form>
+  </div>
+{% endblock %}

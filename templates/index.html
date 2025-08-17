@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Home · Mini Twitter{% endblock %}
+{% block content %}
+  <div class="card">
+    <form class="compose" action="{{ url_for('create_post') }}" method="post" enctype="multipart/form-data">
+      <textarea name="text" placeholder="What's happening? (your task / thought)" ></textarea>
+      <div style="display:flex; gap:8px; align-items:center; margin-top:8px;">
+        <input type="file" name="image" accept="image/*" />
+        <button class="btn" type="submit">Post</button>
+      </div>
+    </form>
+  </div>
+
+  {% for p in feed %}
+    <div class="card">
+      <div class="muted">@{{ p.username }} · {{ p.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</div>
+      {% if p.text %}<div style="margin-top:6px; white-space:pre-wrap;">{{ p.text }}</div>{% endif %}
+      {% if p.image %}
+        <img class="post-img" src="{{ url_for('uploaded_file', filename=p.image) }}" alt="post image" />
+      {% endif %}
+      <form class="inline" action="{{ url_for('toggle_like', post_id=p._id) }}" method="post" style="margin-top:8px;">
+        <button class="btn like" type="submit">❤ Like ({{ p.likes | length }}){% if current_user.id in p.likes %} • You{% endif %}</button>
+        <a class="muted" href="{{ url_for('profile', username=p.username) }}" style="margin-left:auto;">View profile →</a>
+      </form>
+
+      <!-- Comments list -->
+      {% if p.comments and p.comments|length %}
+        <div class="muted" style="margin-top:8px;">Comments:</div>
+        {% for c in p.comments %}
+          <div style="border-top:1px solid #e6ecf0; padding-top:6px; margin-top:6px;">
+            <span class="muted">@{{ c.username }} · {{ c.created_at.strftime('%Y-%m-%d %H:%M') }} UTC</span>
+            <div style="white-space:pre-wrap;">{{ c.text }}</div>
+          </div>
+        {% endfor %}
+      {% endif %}
+
+      <!-- Add comment -->
+      <form class="inline" action="{{ url_for('add_comment', post_id=p._id) }}" method="post" style="margin-top:8px; gap:6px;">
+        <input type="text" name="comment" placeholder="Write a comment" style="flex:1; padding:8px; border:1px solid #e6ecf0; border-radius:8px; width:100%;" />
+        <button class="btn" type="submit">Reply</button>
+      </form>
+
+      {% if current_user.id == p.user_id|string %}
+        <form class="inline" action="{{ url_for('delete_post', post_id=p._id) }}" method="post" style="margin-top:8px;">
+          <button class="btn outline" type="submit">Delete</button>
+        </form>
+      {% endif %}
+    </div>
+  {% endfor %}
+{% endblock %}
